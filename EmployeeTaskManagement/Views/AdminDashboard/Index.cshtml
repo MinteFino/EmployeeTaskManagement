@@ -1,0 +1,43 @@
+﻿@model EmployeeTaskManagement.ViewModels.AdminDashboardViewModel
+
+<div class="row">
+	<div class="col-md-3 mb-3">
+		<div class="card bg-primary">
+			<div class="card-body text-white">
+				<h5 class="card-title">Total Employees</h5>
+				<h2>@Model.TotalEmployees</h2>
+			</div>
+		</div>
+	</div>
+	
+	<div class="col-md-3 mb-3">
+		<div class="card bg-primary">
+			<div class="card-body text-white">
+				<h5 class="card-title">Total Tasks</h5>
+				<h2>@Model.TotalTasks</h2>
+			</div>
+		</div>
+	</div>
+
+	<div class="col-md-3 mb-3">
+		<div class="card bg-success">
+			<div class="card-body text-white">
+				<h5 class="card-title">Completed Tasks</h5>
+				<h2>@Model.CompletedTasks</h2>
+			</div>
+		</div>
+	</div>
+
+	<div class="col-md-3 mb-3">
+		<div class="card bg-warning">
+			<div class="card-body text-white">
+				<h5 class="card-title">Pending Tasks</h5>
+				<h2>@Model.PendingTasks</h2>
+			</div>
+		</div>
+	</div>
+</div>
+
+<a asp-controller="Employees" asp-action="Index">
+	Employee Management
+</a>

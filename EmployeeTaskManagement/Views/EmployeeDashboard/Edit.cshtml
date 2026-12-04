@@ -1,0 +1,19 @@
+﻿@model EmployeeTaskManagement.Models.EmployeeTask
+
+<h2>Edit Task</h2>
+
+<form asp-action="Edit" method="post">
+
+	<input type="hidden" asp-for="TaskId" />
+
+	<label>Task Title</label>
+	<input asp-for="Title"/>
+
+	<label>Description</label>
+	<textarea asp-for="Description"></textarea>
+
+	<label>Due Date</label>
+	<input asp-for="DueDate" type="date"/>
+
+	<button type="submit">Save Changes</button>
+</form>

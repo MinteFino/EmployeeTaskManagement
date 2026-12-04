@@ -1,0 +1,21 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build files
+**/bin/
+**/obj/
+
+# Private configuration
+appsettings.Development.json
+.env
+.env.*
+*.pfx
+*.p12
+
+# Logs
+*.log
+
+appsettings.json
+appsettings.Development.json

@@ -1,0 +1,153 @@
+@model EmployeeTaskManagement.ViewModels.EmployeeTaskIndexViewModel
+@{
+    ViewData["Title"] = "Employee Tasks";
+}
+
+<h1>Employee Tasks</h1>
+
+@if(TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+
+<form asp-action="Index">
+    <input type="text" name="search" value="@Model.Search" />
+
+    <select name="employeeId">
+        <option value="">-- All Employees --</option>
+
+        @foreach (var employee in Model.Employees)
+        {
+            @if (Model.SelectedEmployeeId == employee.EmployeeId)
+            {
+                <option value="@employee.EmployeeId" selected>
+                    @employee.Name
+                </option>
+            }
+            else
+            {
+                <option value="@employee.EmployeeId">
+                    @employee.Name
+                </option>
+            }
+        }
+    </select>
+
+    <select name="completed">
+        <option value="">-- All Statuses --</option>
+
+        @if (Model.SelectedCompleted == true)
+        {
+            <option value="true" selected>Completed</option>
+        }
+        else
+        {
+            <option value="true">Completed</option>
+        }
+
+        @if (Model.SelectedCompleted == false)
+        {
+            <option value="false" selected>Not Completed</option>
+        }
+        else
+        {
+            <option value="false">Not Completed</option>
+        }
+    </select>
+
+    <select name="SortBy">
+
+        @if (Model.SortBy == "dueDateAsc")
+        {
+            <option value="dueDateAsc" selected>Due Date - Oldest First</option>
+        }
+        else
+        {
+            <option value="dueDateAsc">Due Date - Oldest First</option>
+        }
+
+        @if (Model.SortBy == "dueDateDesc")
+        {
+            <option value="dueDateDesc" selected>Due Date - Newest First</option>
+        }
+        else
+        {
+            <option value="dueDateDesc">Due Data - Newest First</option>
+        }
+    </select>
+
+    <button type="submit">Search</button>
+    <a asp-action="Index">Clear Filters</a>
+</form>
+
+<p>Tasks found: @Model.EmployeeTasks.Count</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Description</th>
+            <th>Assigned Employee</th>
+            <th>Status</th>
+            <th>Due Date</th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @if (Model.EmployeeTasks.Count == 0)
+        {
+            <tr>
+                <td colspan="6">No tasks found.</td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var item in Model.EmployeeTasks)
+            {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(model => item.Title)
+                    </td>
+
+                    <td>
+                        @Html.DisplayFor(model => item.Description)
+                    </td>
+
+                    <td>
+                        @Html.DisplayFor(model => item.Employee.Name)
+                    </td>
+
+                    <td>
+                        @if (item.IsCompleted)
+                        {
+                            <span class="badge bg-success">Completed</span>
+                        }
+                        else if (item.DueDate.HasValue && item.DueDate.Value.Date < DateTime.Today)
+                        {
+                            <span class="badge bg-danger">Overdue</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning">Not Completed</span>
+                        }
+                    </td>
+
+                    <td>
+                        @item.DueDate?.ToString("MM/dd/yyyy")
+                    </td>
+
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.TaskId">Edit</a> |
+                        <a asp-action="Details" asp-route-id="@item.TaskId">Details</a> |
+                        <a asp-action="Delete" asp-route-id="@item.TaskId">Delete</a>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

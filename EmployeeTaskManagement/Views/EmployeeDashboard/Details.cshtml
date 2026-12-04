@@ -1,0 +1,41 @@
+﻿@model EmployeeTaskManagement.Models.EmployeeTask
+
+<h2>Task Details</h2>
+<h3>@Model.Title</h3>
+<p>@Model.Description</p>
+<p>@Model.DueDate</p>
+
+@if (Model.IsCompleted)
+{
+	<span>Completed</span>
+}
+else
+{
+	<span>Not Completed</span>
+}
+
+<a 
+	asp-controller="EmployeeDashboard"
+	asp-action="Index"
+    class="me-3">
+
+	Back to Dashboard
+</a>
+
+<a
+	asp-controller="EmployeeDashboard"
+	asp-action="Edit"
+   asp-route-id="@Model.TaskId">
+
+	Edit
+
+</a>
+
+<form asp-action="Delete" method="post">
+	<input type="hidden" name="id" value="@Model.TaskId" />
+	<button type="submit"
+			class="btn btn-danger"
+			onclick="return confirm('Are you sure you want to delete this task?');">
+		Delete Task
+	</button>
+</form>

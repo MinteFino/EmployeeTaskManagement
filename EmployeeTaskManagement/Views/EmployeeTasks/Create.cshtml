@@ -1,0 +1,60 @@
+@model EmployeeTaskManagement.ViewModels.EmployeeTaskCreateViewModel
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h1>Create</h1>
+
+<h4>EmployeeTask</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group">
+                <label asp-for="EmployeeTask.Title" class="control-label"></label>
+                <input asp-for="EmployeeTask.Title" class="form-control" />
+                <span asp-validation-for="EmployeeTask.Title" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="EmployeeTask.Description" class="control-label"></label>
+                <input asp-for="EmployeeTask.Description" class="form-control" />
+                <span asp-validation-for="EmployeeTask.Description" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="EmployeeTask.AssignedEmployeeId" class="control-label"></label>
+                <select asp-for="EmployeeTask.AssignedEmployeeId" class="form-control">
+                    <option value="0">-- Select Employee --</option>
+
+                    @foreach (var employee in Model.Employees)
+                    {
+                        <option value="@employee.EmployeeId">@employee.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="EmployeeTask.AssignedEmployeeId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="EmployeeTask.IsCompleted" class="control-label"></label>
+                <input asp-for="EmployeeTask.IsCompleted" class="form-check-input" />
+                <span asp-validation-for="EmployeeTask.IsCompleted" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="EmployeeTask.DueDate" class="control-label"></label>
+                <input asp-for="EmployeeTask.DueDate" type="data" class="form-control" />
+                <span asp-validation-for="EmployeeTask.DueDate" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
