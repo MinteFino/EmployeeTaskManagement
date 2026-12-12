@@ -3,8 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using EmployeeTaskManagement.Models;
 using EmployeeTaskManagement.Data;
-using System.Reflection;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 [Authorize(Roles = "Admin")]
 public class EmployeeTasksController : Controller
@@ -64,16 +64,14 @@ public class EmployeeTasksController : Controller
     public async Task<IActionResult> Details(int? taskid)
     {
         if (taskid == null)
-        {
             return NotFound();
-        }
 
         var employeetask = await _context.EmployeeTasks
-            .FirstOrDefaultAsync(m => m.TaskId == taskid);
+            .Include(task => task.Employee)
+            .FirstOrDefaultAsync(task => task.TaskId == taskid);
+
         if (employeetask == null)
-        {
             return NotFound();
-        }
 
         return View(employeetask);
     }
@@ -81,14 +79,11 @@ public class EmployeeTasksController : Controller
     // GET: EMPLOYEETASKS/Create
     public async Task<IActionResult> Create()
     {
-        var employees = await _context.Employees.ToListAsync();
-
         var viewModel = new EmployeeTaskCreateViewModel
         {
-            Employees = employees
+            Employees = await _context.Employees.ToListAsync()
         };
 
-        viewModel.Employees = await _context.Employees.ToListAsync();
         return View(viewModel);
     }
 
@@ -99,14 +94,27 @@ public class EmployeeTasksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(EmployeeTaskCreateViewModel viewModel)
     {
+        bool employeeExists = await _context.Employees.AnyAsync(
+            employee => employee.EmployeeId == viewModel.EmployeeTask.AssignedEmployeeId);
+
+        if (!employeeExists)
+        {
+            ModelState.AddModelError(
+                "EmployeeTask.AssignedEmployeeId",
+                "Please select a valid employee.");
+        }
+
         if (ModelState.IsValid)
         {
-            _context.Add(viewModel.EmployeeTask);
+            _context.EmployeeTasks.Add(viewModel.EmployeeTask);
             await _context.SaveChangesAsync();
 
             TempData["SuccessMessage"] = "Task created successfully!";
             return RedirectToAction(nameof(Index));
         }
+
+        viewModel.Employees = await _context.Employees.ToListAsync();
+
         return View(viewModel);
     }
 
@@ -119,10 +127,18 @@ public class EmployeeTasksController : Controller
         }
 
         var employeetask = await _context.EmployeeTasks.FindAsync(id.Value);
+
         if (employeetask == null)
         {
             return NotFound();
         }
+
+        ViewData["AssignedEmployeeId"] = new SelectList(
+            await _context.Employees.ToListAsync(),
+            "EmployeeId",
+            "Name",
+            employeetask.AssignedEmployeeId);
+
         return View(employeetask);
     }
 
@@ -131,11 +147,24 @@ public class EmployeeTasksController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? taskid, [Bind("TaskId,Title,Description,AssignedEmployeeId,IsCompleted,DueDate")] EmployeeTask employeetask)
+    public async Task<IActionResult> Edit(int? id,
+     [Bind("TaskId,Title,Description,AssignedEmployeeId,IsCompleted,DueDate")]
+    EmployeeTask employeetask)
     {
-        if (taskid != employeetask.TaskId)
+        if (id != employeetask.TaskId)
         {
             return NotFound();
+        }
+
+        // Check whether the selected employee exists.
+        bool employeeExists = await _context.Employees.AnyAsync(
+            employee => employee.EmployeeId == employeetask.AssignedEmployeeId);
+
+        if (!employeeExists)
+        {
+            ModelState.AddModelError(
+                "AssignedEmployeeId",
+                "Please select a valid employee.");
         }
 
         if (ModelState.IsValid)
@@ -157,12 +186,19 @@ public class EmployeeTasksController : Controller
                 }
             }
 
-            TempData["SuccessMessage"] = "Task updates successfully!";
+            TempData["SuccessMessage"] = "Task updated successfully!";
             return RedirectToAction(nameof(Index));
         }
+
+        // Reload dropdown if validation fails.
+        ViewData["AssignedEmployeeId"] = new SelectList(
+            await _context.Employees.ToListAsync(),
+            "EmployeeId",
+            "Name",
+            employeetask.AssignedEmployeeId);
+
         return View(employeetask);
     }
-
     // GET: EMPLOYEETASKS/Delete/5
     public async Task<IActionResult> Delete(int? id)
     {
@@ -171,7 +207,9 @@ public class EmployeeTasksController : Controller
             return NotFound();
         }
 
-        var employeetask = await _context.EmployeeTasks.FindAsync(id.Value);
+        var employeetask = await _context.EmployeeTasks
+            .Include(task => task.Employee)
+            .FirstOrDefaultAsync(task => task.TaskId == id);
         if (employeetask == null)
         {
             return NotFound();
@@ -185,6 +223,11 @@ public class EmployeeTasksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
+        if (id == null)
+        {
+            return NotFound();
+        }
+
         var employeetask = await _context.EmployeeTasks.FindAsync(id.Value);
         if (employeetask != null)
         {

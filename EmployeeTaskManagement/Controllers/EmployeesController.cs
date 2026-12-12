@@ -69,16 +69,65 @@ public class EmployeesController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(
-        [Bind("EmployeeId,Name,Department,Email")] Employee employee)
+    [Bind("EmployeeId,Name,Department,Email")] Employee employee)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
+            return View(employee);
+
+        // Check for duplicate employee email
+        if (await _context.Employees.AnyAsync(e => e.Email == employee.Email))
         {
-            _context.Add(employee);
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+            ModelState.AddModelError("Email", "This employee already exists.");
+            return View(employee);
         }
 
-        return View(employee);
+        // Check whether an account already uses this email
+        if (await _userManager.FindByEmailAsync(employee.Email) != null)
+        {
+            ModelState.AddModelError("Email", "An account already uses this email.");
+            return View(employee);
+        }
+
+        // Generate a temporary password
+        var temporaryPassword = $"{Guid.NewGuid():N}Aa1!";
+
+        var user = new IdentityUser
+        {
+            UserName = employee.Email,
+            Email = employee.Email,
+            EmailConfirmed = true
+        };
+
+        var result = await _userManager.CreateAsync(user, temporaryPassword);
+
+        if (!result.Succeeded)
+        {
+            foreach (var error in result.Errors)
+                ModelState.AddModelError("", error.Description);
+
+            return View(employee);
+        }
+
+        // Assign Employee role
+        var roleResult = await _userManager.AddToRoleAsync(user, "Employee");
+
+        if (!roleResult.Succeeded)
+        {
+            await _userManager.DeleteAsync(user);
+            ModelState.AddModelError("", "Could not assign Employee role.");
+            return View(employee);
+        }
+
+        // Link Identity account to Employee record
+        employee.IdentityUserId = user.Id;
+
+        _context.Employees.Add(employee);
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] =
+            $"Employee created! Temporary password: {temporaryPassword}";
+
+        return RedirectToAction(nameof(Index));
     }
 
     // GET: Employees/Edit/5
@@ -123,6 +172,8 @@ public class EmployeesController : Controller
                 throw;
             }
 
+            TempData["SuccessMessage"] = "Employee updated successfully!";
+
             return RedirectToAction(nameof(Index));
         }
 
@@ -163,6 +214,8 @@ public class EmployeesController : Controller
         }
 
         await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = "Employee deleted successfully!";
 
         return RedirectToAction(nameof(Index));
     }

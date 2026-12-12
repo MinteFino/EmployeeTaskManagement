@@ -1,8 +1,8 @@
-﻿
-using EmployeeTaskManagement.Data;
+﻿using EmployeeTaskManagement.Data;
 using EmployeeTaskManagement.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace EmployeeTaskManagement.Controllers
 {
@@ -16,23 +16,24 @@ namespace EmployeeTaskManagement.Controllers
             _context = context;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            var totalEmployees = _context.Employees.Count();
-            var totalTasks = _context.EmployeeTasks.Count();
-
-            var completedTasks = _context.EmployeeTasks
-                .Where(task => task.IsCompleted).Count();
-
-            var pendingTasks = _context.EmployeeTasks
-                .Where(task => !task.IsCompleted).Count();
-
             var viewModel = new AdminDashboardViewModel
             {
-                TotalEmployees = totalEmployees,
-                TotalTasks = totalTasks,
-                CompletedTasks = completedTasks,
-                PendingTasks = pendingTasks
+                TotalEmployees = await _context.Employees.CountAsync(),
+
+                TotalTasks = await _context.EmployeeTasks.CountAsync(),
+
+                CompletedTasks = await _context.EmployeeTasks
+                    .CountAsync(task => task.IsCompleted),
+
+                PendingTasks = await _context.EmployeeTasks
+                    .CountAsync(task => !task.IsCompleted),
+
+                OverdueTasks = await _context.EmployeeTasks
+                    .CountAsync(task => !task.IsCompleted &&
+                        task.DueDate.HasValue &&
+                        task.DueDate.Value.Date < DateTime.Today)
             };
 
             return View(viewModel);

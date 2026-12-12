@@ -9,6 +9,7 @@ using Microsoft.Data.SqlClient;
 
 namespace EmployeeTaskManagement.Controllers
 {
+    [Authorize(Roles = "Employee")]
     public class EmployeeDashboardController : Controller
     {
 
@@ -19,6 +20,41 @@ namespace EmployeeTaskManagement.Controllers
         {
             _userManager = userManager;
             _context = context;
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> LinkAccount()
+        {
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user == null || string.IsNullOrEmpty(user.Email))
+            {
+                return Unauthorized();
+            }
+
+            var employee = await _context.Employees
+                .FirstOrDefaultAsync(e => e.Email == user.Email);
+
+            if (employee == null)
+            {
+                TempData["ErrorMessage"] = "No matching employee record found.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (employee.IdentityUserId != null)
+            {
+                TempData["ErrorMessage"] = "Your account is already linked.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            employee.IdentityUserId = user.Id;
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Your account was linked successfully!";
+
+            return RedirectToAction(nameof(Index));
         }
 
         public async Task<IActionResult> Index(string searchString, string status, string sortOrder)
@@ -34,7 +70,15 @@ namespace EmployeeTaskManagement.Controllers
 
             if (employee == null)
             {
-                return Forbid();
+                ViewBag.NeedsAccountLink = true;
+
+                return View(new EmployeeDashboardViewModel
+                {
+                    Tasks = new List<EmployeeTask>(),
+                    TotalTasks = 0,
+                    CompletedTasks = 0,
+                    PendingTasks = 0
+                });
             }
 
             var tasks = await _context.EmployeeTasks

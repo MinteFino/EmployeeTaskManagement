@@ -1,54 +1,63 @@
 @model EmployeeTaskManagement.Models.EmployeeTask
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Edit Task";
 }
 
-<h1>Edit</h1>
+<h1>Edit Task</h1>
 
-<h4>EmployeeTask</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
+<div class="card shadow-sm mt-3">
+    <div class="card-header">
+        <h5 class="mb-0">Update Task Information</h5>
+    </div>
+
+    <div class="card-body">
         <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
             <input type="hidden" asp-for="TaskId" />
-            <div class="form-group">
-                <label asp-for="Title" class="control-label"></label>
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label"></label>
                 <input asp-for="Title" class="form-control" />
                 <span asp-validation-for="Title" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Description" class="control-label"></label>
-                <input asp-for="Description" class="form-control" />
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
                 <span asp-validation-for="Description" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="AssignedEmployeeId" class="control-label"></label>
-                <input asp-for="AssignedEmployeeId" class="form-control" />
+
+            <div class="mb-3">
+                <label asp-for="AssignedEmployeeId" class="form-label">Assigned Employee</label>
+                <select asp-for="AssignedEmployeeId"
+                        class="form-select"
+                        asp-items="ViewBag.AssignedEmployeeId">
+                    <option value="">-- Select Employee --</option>
+                </select>
                 <span asp-validation-for="AssignedEmployeeId" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="IsCompleted" class="control-label"></label>
+
+            <div class="form-check mb-3">
                 <input asp-for="IsCompleted" class="form-check-input" />
-                <span asp-validation-for="IsCompleted" class="text-danger"></span>
+                <label asp-for="IsCompleted" class="form-check-label"></label>
             </div>
-            <div class="form-group">
-                <label asp-for="DueDate" class="control-label"></label>
-                <input asp-for="DueDate" class="form-control" />
+
+            <div class="mb-3">
+                <label asp-for="DueDate" class="form-label"></label>
+                <input asp-for="DueDate" type="date" class="form-control" />
                 <span asp-validation-for="DueDate" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
+
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
         </form>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }

@@ -3,7 +3,15 @@
     ViewData["Title"] = "Employee Tasks";
 }
 
-<h1>Employee Tasks</h1>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Employee Tasks</h1>
+
+    <a asp-controller="AdminDashboard"
+       asp-action="Index"
+       class="btn btn-outline-secondary">
+        Back to Dashboard
+    </a>
+</div>
 
 @if(TempData["SuccessMessage"] != null)
 {
@@ -14,74 +22,53 @@
     <a asp-action="Create">Create New</a>
 </p>
 
-<form asp-action="Index">
-    <input type="text" name="search" value="@Model.Search" />
+<form asp-action="Index" method="get" class="row g-3 mb-4">
 
-    <select name="employeeId">
-        <option value="">-- All Employees --</option>
+    <div class="col-md-3">
+        <label class="form-label">Search by Title</label>
+        <input type="text" name="search"
+               value="@Model.Search"
+               class="form-control"
+               placeholder="Enter task title" />
+    </div>
 
-        @foreach (var employee in Model.Employees)
-        {
-            @if (Model.SelectedEmployeeId == employee.EmployeeId)
+    <div class="col-md-3">
+        <label class="form-label">Employee</label>
+        <select name="employeeId" class="form-select">
+            <option value="">All Employees</option>
+            @foreach (var employee in Model.Employees)
             {
-                <option value="@employee.EmployeeId" selected>
+                <option value="@employee.EmployeeId"
+                        selected="@(Model.SelectedEmployeeId == employee.EmployeeId)">
                     @employee.Name
                 </option>
             }
-            else
-            {
-                <option value="@employee.EmployeeId">
-                    @employee.Name
-                </option>
-            }
-        }
-    </select>
+        </select>
+    </div>
 
-    <select name="completed">
-        <option value="">-- All Statuses --</option>
+    <div class="col-md-2">
+        <label class="form-label">Status</label>
+        <select name="completed" class="form-select">
+            <option value="">All Statuses</option>
+            <option value="true" selected="@(Model.SelectedCompleted == true)">Completed</option>
+            <option value="false" selected="@(Model.SelectedCompleted == false)">Not Completed</option>
+        </select>
+    </div>
 
-        @if (Model.SelectedCompleted == true)
-        {
-            <option value="true" selected>Completed</option>
-        }
-        else
-        {
-            <option value="true">Completed</option>
-        }
+    <div class="col-md-2">
+        <label class="form-label">Sort By</label>
+        <select name="sortBy" class="form-select">
+            <option value="">Default</option>
+            <option value="dueDateAsc" selected="@(Model.SortBy == "dueDateAsc")">Oldest First</option>
+            <option value="dueDateDesc" selected="@(Model.SortBy == "dueDateDesc")">Newest First</option>
+        </select>
+    </div>
 
-        @if (Model.SelectedCompleted == false)
-        {
-            <option value="false" selected>Not Completed</option>
-        }
-        else
-        {
-            <option value="false">Not Completed</option>
-        }
-    </select>
+    <div class="col-md-2 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary me-2">Apply</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+    </div>
 
-    <select name="SortBy">
-
-        @if (Model.SortBy == "dueDateAsc")
-        {
-            <option value="dueDateAsc" selected>Due Date - Oldest First</option>
-        }
-        else
-        {
-            <option value="dueDateAsc">Due Date - Oldest First</option>
-        }
-
-        @if (Model.SortBy == "dueDateDesc")
-        {
-            <option value="dueDateDesc" selected>Due Date - Newest First</option>
-        }
-        else
-        {
-            <option value="dueDateDesc">Due Data - Newest First</option>
-        }
-    </select>
-
-    <button type="submit">Search</button>
-    <a asp-action="Index">Clear Filters</a>
 </form>
 
 <p>Tasks found: @Model.EmployeeTasks.Count</p>
@@ -143,7 +130,7 @@
 
                     <td>
                         <a asp-action="Edit" asp-route-id="@item.TaskId">Edit</a> |
-                        <a asp-action="Details" asp-route-id="@item.TaskId">Details</a> |
+                        <a asp-action="Details" asp-route-taskid="@item.TaskId">Details</a>
                         <a asp-action="Delete" asp-route-id="@item.TaskId">Delete</a>
                     </td>
                 </tr>

@@ -38,6 +38,45 @@
 	</div>
 </div>
 
-<a asp-controller="Employees" asp-action="Index">
-	Employee Management
-</a>
+<div class="row mt-4">
+	<div class="col-md-6 mb-3">
+		<div class="card shadow-sm">
+			<div class="card-body">
+				<h5 class="card-title">Employee Management</h5>
+				<p class="card-text">
+					View, add, edit, and manage employees.
+				</p>
+				<a asp-controller="Employees"
+				   asp-action="Index"
+				   class="btn btn-primary">
+					Manage Employees
+				</a>
+			</div>
+		</div>
+	</div>
+
+	<div class="col-md-6 mb-3">
+		<div class="card shadow-sm">
+			<div class="card-body">
+				<h5 class="card-title">Employee Task Management</h5>
+				<p class="card-text">
+					Create, assign, and track employee tasks.
+				</p>
+				<a asp-controller="EmployeeTasks"
+				   asp-action="Index"
+				   class="btn btn-primary">
+					Manage Tasks
+				</a>
+			</div>
+		</div>
+	</div>
+
+	<div class="col-md-3 mb-3">
+		<div class="card bg-danger">
+			<div class="card-body text-white">
+				<h5 class="card-title">Overdue Tasks</h5>
+				<h2>@Model.OverdueTasks</h2>
+			</div>
+		</div>
+	</div>
+</div>

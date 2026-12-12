@@ -1,5 +1,19 @@
 ﻿@model EmployeeTaskManagement.ViewModels.EmployeeDashboardViewModel
 
+@if (ViewBag.NeedsAccountLink == true)
+{
+	<div class="alert alert-info">
+		Your account is not linked yet. Click below to connect it to your employee record.
+	</div>
+
+	<form asp-action="LinkAccount" method="post" class="mb-3">
+		<button type="submit" class="btn btn-primary">
+			Link My Account
+		</button>
+	</form>
+}
+
+
 <div class="row">
 	<div class="col-md-4 mb-3">
 		<div class="card bg-primary">

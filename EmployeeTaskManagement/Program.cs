@@ -31,6 +31,7 @@ namespace EmployeeTaskManagement
                 var userManager = scope.ServiceProvider
                     .GetRequiredService<UserManager<IdentityUser>>();
 
+                // Create roles if they don't exist
                 string[] roles = { "Admin", "Employee" };
 
                 foreach (var role in roles)
@@ -41,7 +42,7 @@ namespace EmployeeTaskManagement
                     }
                 }
 
-                // Admin account
+                // Assign Admin role
                 var adminUser = await userManager.FindByEmailAsync("minte@gmail.com");
 
                 if (adminUser != null)
@@ -51,19 +52,6 @@ namespace EmployeeTaskManagement
                     if (!await userManager.IsInRoleAsync(adminUser, "Admin"))
                     {
                         await userManager.AddToRoleAsync(adminUser, "Admin");
-                    }
-                }
-
-                // Employee account
-                var employee = await userManager.FindByEmailAsync("employee1@gmail.com");
-
-                if (employee != null)
-                {
-                    await userManager.RemoveFromRoleAsync(employee, "Admin");
-
-                    if (!await userManager.IsInRoleAsync(employee, "Employee"))
-                    {
-                        await userManager.AddToRoleAsync(employee, "Employee");
                     }
                 }
             }
